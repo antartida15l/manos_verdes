@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titulo %}Parque{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block contenido %}
+<h3>{{ 'Editar' if p.id else 'Nuevo' }} parque</h3>
+<form method="post" enctype="multipart/form-data" class="card card-body">
+  <div class="row">
+    <div class="col-md-6 mb-3"><label class="form-label">Nombre *</label><input name="nombre" class="form-control" required value="{{ p.nombre or '' }}"></div>
+    <div class="col-md-6 mb-3"><label class="form-label">Dirección</label><input name="direccion" class="form-control" value="{{ p.direccion or '' }}"></div>
+  </div>
+  <div class="mb-3"><label class="form-label">Descripción</label><textarea name="descripcion" class="form-control" rows="2">{{ p.descripcion or '' }}</textarea></div>
+  <div class="mb-3"><label class="form-label">Necesidades identificadas</label><textarea name="necesidades" class="form-control" rows="2">{{ p.necesidades or '' }}</textarea></div>
+  <div class="row">
+    <div class="col-md-4 mb-3"><label class="form-label">Estado de conservación</label><select name="estado" class="form-select">
+      {% for k, v in ESTADOS_PARQUE.items() %}<option value="{{ k }}" {{ 'selected' if p.estado == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="col-md-4 mb-3"><label class="form-label">Latitud</label><input name="latitud" id="lat" class="form-control" value="{{ p.latitud or '' }}"></div>
+    <div class="col-md-4 mb-3"><label class="form-label">Longitud</label><input name="longitud" id="lng" class="form-control" value="{{ p.longitud or '' }}"></div>
+  </div>
+  <p class="small text-muted">Haz clic en el mapa para marcar la ubicación.</p>
+  <div id="mapa" class="rounded-3 mb-3" style="height:300px"></div>
+  <div class="mb-3"><label class="form-label">Foto</label><input type="file" name="foto" accept="image/*" class="form-control"></div>
+  <div><button class="btn btn-verde">Guardar</button> <a class="btn btn-link" href="{{ url_for('parques') }}">Cancelar</a></div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const lat = document.getElementById('lat'), lng = document.getElementById('lng');
+const ini = [parseFloat(lat.value) || -16.3989, parseFloat(lng.value) || -71.5350];
+const mapa = L.map('mapa').setView(ini, 15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '&copy; OpenStreetMap'}).addTo(mapa);
+let marca = lat.value ? L.marker(ini).addTo(mapa) : null;
+mapa.on('click', e => { lat.value = e.latlng.lat.toFixed(6); lng.value = e.latlng.lng.toFixed(6);
+  if (marca) marca.setLatLng(e.latlng); else marca = L.marker(e.latlng).addTo(mapa); });
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-lg-9">
+<div class="card shadow-sm"><div class="card-body p-4 p-md-5 text-center">
+  <h3 class="mb-1"><i class="bi bi-door-open text-verde"></i> Iniciar sesión</h3>
+  <p class="text-muted mb-4">Elige cómo quieres ingresar y escribe tu correo. No necesitas contraseña.</p>
+  <div class="row g-4">
+    {% for valor, titulo, icono, texto, ejemplo in [
+        ('admin', 'Municipalidad', 'bi-building', 'Gestiona parques, reportes, herramientas y usuarios.', 'admin@manosverdes.pe'),
+        ('vecino', 'Vecino', 'bi-people-fill', 'Reporta problemas e inscríbete en las jornadas Sábado Verde.', 'ana@correo.com')] %}
+    <div class="col-md-6">
+      <form method="post" action="{{ url_for('login', next=request.args.get('next')) }}"
+            class="ingreso {{ 'ingreso-muni' if valor == 'admin' else 'ingreso-vecino' }}">
+        <input type="hidden" name="rol" value="{{ valor }}">
+        <span class="ingreso-icono"><i class="bi {{ icono }}"></i></span>
+        <span class="ingreso-titulo">{{ titulo }}</span>
+        <span class="ingreso-texto">{{ texto }}</span>
+        <div class="ingreso-campo w-100 mt-2">
+          <i class="bi bi-envelope"></i>
+          <input type="email" name="email" class="form-control" required placeholder="{{ ejemplo }}"
+                 value="{{ email if rol == valor else '' }}">
+        </div>
+        <button class="btn btn-light fw-semibold w-100"><i class="bi bi-box-arrow-in-right"></i> Entrar como {{ titulo }}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="small text-muted mt-4 mb-0"><i class="bi bi-info-circle"></i> Si tu correo no está registrado, se crea tu cuenta automáticamente.</p>
+</div></div>
+</div></div>
+{% endblock %}

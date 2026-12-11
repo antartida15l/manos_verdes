@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block titulo %}Nuevo reporte{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<h3>Reportar un problema</h3>
+<form method="post" enctype="multipart/form-data" class="card card-body">
+  <div class="mb-3"><label class="form-label">Parque *</label><select name="parque_id" class="form-select" required>
+    <option value="">— Elige —</option>{% for p in parques %}<option value="{{ p.id }}" {{ 'selected' if form.get('parque_id')|string == p.id|string }}>{{ p.nombre }}</option>{% endfor %}</select></div>
+  <div class="mb-3"><label class="form-label">Tipo de problema *</label><select name="tipo" class="form-select" required>
+    {% for k, v in TIPOS_REPORTE.items() %}<option value="{{ k }}" {{ 'selected' if form.get('tipo') == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="mb-3"><label class="form-label">Descripción *</label><textarea name="descripcion" class="form-control" rows="3" minlength="10" required>{{ form.get('descripcion','') }}</textarea></div>
+  <div class="mb-3"><label class="form-label">Fotografía</label><input type="file" name="foto" accept="image/*" capture="environment" class="form-control"></div>
+  <input type="hidden" name="latitud" id="lat"><input type="hidden" name="longitud" id="lng">
+  <div class="mb-3"><button type="button" class="btn btn-outline-secondary btn-sm" onclick="ubicar()"><i class="bi bi-crosshair"></i> Usar mi ubicación</button> <span id="ubic" class="small text-muted"></span></div>
+  <button class="btn btn-verde">Enviar reporte</button>
+</form></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+function ubicar() {
+  const t = document.getElementById('ubic');
+  if (!navigator.geolocation) { t.textContent = 'Tu navegador no permite ubicación.'; return; }
+  navigator.geolocation.getCurrentPosition(p => {
+    document.getElementById('lat').value = p.coords.latitude.toFixed(6);
+    document.getElementById('lng').value = p.coords.longitude.toFixed(6);
+    t.textContent = 'Ubicación agregada ✔';
+  }, () => t.textContent = 'No se pudo obtener la ubicación.');
+}
+</script>
+{% endblock %}

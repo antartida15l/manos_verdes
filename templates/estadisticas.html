@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import tarjeta, badge_parque with context %}
+{% block titulo %}Estadísticas{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>{% endblock %}
+{% block contenido %}
+<h3 class="mb-3">Seguimiento y estadísticas</h3>
+<div class="row g-3 mb-4">
+  {{ tarjeta(s.jornadas_realizadas, 'Jornadas realizadas', 'bi-calendar-check') }}
+  {{ tarjeta(s.vecinos_participantes, 'Vecinos participantes', 'bi-people') }}
+  {{ tarjeta(s.tareas_completadas, 'Tareas completadas', 'bi-check2-square') }}
+  {{ tarjeta(s.reportes_pendientes, 'Reportes pendientes', 'bi-flag') }}
+  {{ tarjeta(s.parques_atendidos ~ ' / ' ~ s.total_parques, 'Parques atendidos', 'bi-tree') }}
+  {{ tarjeta(s.jornadas_programadas, 'Jornadas programadas', 'bi-calendar-event') }}
+  {{ tarjeta(s.reportes_atendidos, 'Reportes atendidos', 'bi-patch-check') }}
+  {{ tarjeta(s.total_vecinos, 'Vecinos registrados', 'bi-person-plus') }}
+</div>
+<div class="row g-4">
+  <div class="col-md-6"><div class="card card-body"><h6>Tareas completadas por tipo</h6><canvas id="gTareas"></canvas></div></div>
+  <div class="col-md-6"><div class="card card-body"><h6>Reportes por estado</h6><canvas id="gReportes"></canvas></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-header">Vecinos más activos</div><ol class="list-group list-group-numbered list-group-flush">
+    {% for nombre, n in ranking %}<li class="list-group-item d-flex justify-content-between">{{ nombre }}<span class="badge bg-success">{{ n }} jornadas</span></li>
+    {% else %}<li class="list-group-item text-muted">Sin datos aún.</li>{% endfor %}</ol></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-header">Estado de los parques</div><ul class="list-group list-group-flush">
+    {% for p in parques %}<li class="list-group-item d-flex justify-content-between">{{ p.nombre }}{{ badge_parque(p.estado) }}</li>{% endfor %}</ul></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const tareas = {{ TAREAS|tojson }}, porTarea = {{ por_tarea|tojson }};
+new Chart(gTareas, {type: 'bar', data: {labels: Object.values(tareas),
+  datasets: [{label: 'Tareas', data: Object.keys(tareas).map(k => porTarea[k] || 0), backgroundColor: '#2e7d32'}]},
+  options: {plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}});
+const estados = {{ ESTADOS_REPORTE|tojson }}, porEstado = {{ por_estado|tojson }};
+new Chart(gReportes, {type: 'bar', data: {labels: Object.values(estados),
+  datasets: [{label: 'Reportes', data: Object.keys(estados).map(k => porEstado[k] || 0), backgroundColor: ['#9e9e9e', '#f9a825', '#2e7d32']}]},
+  options: {plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}});
+</script>
+{% endblock %}

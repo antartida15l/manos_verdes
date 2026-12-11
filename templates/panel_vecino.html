@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge_reporte, badge_jornada, badge_parque with context %}
+{% block titulo %}Mi panel{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% set MESES = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SET','OCT','NOV','DIC'] %}
+{% block contenido %}
+
+{# ---------- Bienvenida ---------- #}
+<div class="bienvenida mb-4">
+  <div class="bienvenida-texto">
+    <div class="d-flex align-items-center gap-3 mb-2">
+      <span class="avatar-grande">{{ current_user.nombre[:1] }}</span>
+      <div>
+        <h2 class="mb-0">Hola, {{ current_user.nombre.split()[0] }} <span class="saludo">👋</span></h2>
+        <div class="opacity-75">Gracias por cuidar los parques de Arequipa</div>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a class="btn btn-light fw-semibold text-success" href="{{ url_for('reporte_nuevo') }}"><i class="bi bi-camera-fill"></i> Reportar un problema</a>
+      <a class="btn btn-outline-light fw-semibold" href="{{ url_for('jornadas') }}"><i class="bi bi-calendar-heart"></i> Ver jornadas</a>
+    </div>
+  </div>
+  <div class="mini-stats">
+    <div class="mini-stat"><i class="bi bi-calendar-check"></i><span class="contador">{{ mis_insc|length }}</span><small>Inscripciones</small></div>
+    <div class="mini-stat"><i class="bi bi-trophy-fill"></i><span class="contador">{{ mis_insc|selectattr('completada')|list|length }}</span><small>Tareas hechas</small></div>
+    <div class="mini-stat"><i class="bi bi-flag-fill"></i><span class="contador">{{ mis_rep|length }}</span><small>Reportes</small></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  {# ---------- Columna izquierda ---------- #}
+  <div class="col-lg-7">
+    <div class="card mb-4"><div class="card-header"><i class="bi bi-calendar-event text-verde"></i> Próximas jornadas Sábado Verde</div>
+      <ul class="list-group list-group-flush">{% for j in proximas %}
+        {% set ocupados = j.cupos - j.cupos_disponibles %}
+        <li class="list-group-item jornada-item">
+          <div class="fecha-tile"><b>{{ j.fecha.day }}</b><span>{{ MESES[j.fecha.month - 1] }}</span></div>
+          <div class="flex-grow-1">
+            <a class="fw-semibold" href="{{ url_for('jornada_detalle', id=j.id) }}">{{ j.titulo }}</a>
+            <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ j.parque.nombre }} · <i class="bi bi-clock"></i> {{ j.hora_inicio.strftime('%H:%M') }}</div>
+            <div class="progress cupos mt-2" title="{{ ocupados }} de {{ j.cupos }} inscritos">
+              <div class="progress-bar" style="width: {{ (ocupados * 100 / j.cupos)|round|int if j.cupos else 0 }}%"></div></div>
+          </div>
+          <span class="badge cupos-badge">{{ j.cupos_disponibles }} cupos</span>
+        </li>
+      {% else %}<li class="list-group-item text-muted">No hay jornadas programadas.</li>{% endfor %}</ul></div>
+
+    <div class="card mb-4"><div class="card-header"><i class="bi bi-person-check text-verde"></i> Mis inscripciones</div>
+      <ul class="list-group list-group-flush">{% for i in mis_insc %}
+        <li class="list-group-item d-flex align-items-center gap-3">
+          <span class="tarea-icono tarea-{{ i.tarea }}"><i class="bi {{ {'limpieza':'bi-trash3','riego':'bi-droplet-fill','poda':'bi-scissors','plantacion':'bi-flower1'}[i.tarea] }}"></i></span>
+          <div class="flex-grow-1"><a href="{{ url_for('jornada_detalle', id=i.jornada.id) }}">{{ i.jornada.titulo }}</a>
+            <div class="small text-muted">{{ TAREAS[i.tarea] }}</div></div>
+          <div class="text-end">{{ badge_jornada(i.jornada.estado) }}
+          {% if i.completada %}<span class="badge bg-success"><i class="bi bi-check2-circle"></i> Completada</span>{% endif %}</div>
+        </li>
+      {% else %}<li class="list-group-item text-muted">Aún no te inscribes en ninguna jornada.</li>{% endfor %}</ul></div>
+
+    <div class="card"><div class="card-header"><i class="bi bi-flag text-verde"></i> Mis reportes recientes</div>
+      <ul class="list-group list-group-flush">{% for r in mis_rep %}
+        <li class="list-group-item d-flex justify-content-between align-items-center"><a href="{{ url_for('reporte_detalle', id=r.id) }}">#{{ r.id }} {{ TIPOS_REPORTE[r.tipo] }} — {{ r.parque.nombre }}</a>{{ badge_reporte(r.estado) }}</li>
+      {% else %}<li class="list-group-item text-muted">No has enviado reportes.</li>{% endfor %}</ul></div>
+  </div>
+
+  {# ---------- Columna derecha: mapa ---------- #}
+  <div class="col-lg-5">
+    <div class="card mapa-cuidado">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-heart-pulse-fill text-danger latir"></i> Parques que necesitan cuidado</span>
+        <span class="badge bg-danger">{{ cuidado|length }}</span>
+      </div>
+      <div id="mapa-vecino"></div>
+      <ul class="list-group list-group-flush">{% for p in cuidado %}
+        <li class="list-group-item parque-cuidado" data-id="{{ p.id }}">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <a class="fw-semibold" href="{{ url_for('parque_detalle', id=p.id) }}">{{ p.nombre }}</a>{{ badge_parque(p.estado) }}</div>
+          {% if p.necesidades %}<div class="small text-muted mt-1"><i class="bi bi-tools"></i> {{ p.necesidades }}</div>{% endif %}
+        </li>
+      {% else %}<li class="list-group-item text-success"><i class="bi bi-emoji-smile"></i> ¡Todos los parques están en buen estado!</li>{% endfor %}</ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const puntos = {{ puntos|tojson }};
+const mapa = L.map('mapa-vecino', {scrollWheelZoom: false}).setView([-16.3989, -71.5350], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '&copy; OpenStreetMap'}).addTo(mapa);
+const marcas = {};
+puntos.forEach(p => {
+  const icono = L.divIcon({className: '', html: `<div class="pin ${p.estado}"><i class="bi bi-tree-fill"></i></div>`,
+                           iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28]});
+  marcas[p.id] = L.marker([p.lat, p.lng], {icon: icono}).addTo(mapa)
+    .bindPopup(`<b>${p.nombre}</b><br><small>${p.necesidades}</small><br><a href="${p.url}">Ver parque</a>`);
+});
+if (puntos.length > 1) mapa.fitBounds(puntos.map(p => [p.lat, p.lng]), {padding: [40, 40]});
+else if (puntos.length === 1) mapa.setView([puntos[0].lat, puntos[0].lng], 15);
+/* Al pasar por la lista, el mapa vuela al parque */
+document.querySelectorAll('.parque-cuidado').forEach(li => li.addEventListener('mouseenter', () => {
+  const m = marcas[li.dataset.id]; if (!m) return;
+  mapa.flyTo(m.getLatLng(), 16, {duration: .8}); m.openPopup();
+}));
+</script>
+{% endblock %}

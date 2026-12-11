@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge_reporte with context %}
+{% block titulo %}Reporte #{{ r.id }}{% endblock %}
+{% block contenido %}
+<h3>Reporte #{{ r.id }} {{ badge_reporte(r.estado) }}</h3>
+<div class="row g-4">
+  <div class="col-md-6"><div class="card card-body">
+    <p><strong>Problema:</strong> {{ TIPOS_REPORTE[r.tipo] }}</p>
+    <p><strong>Parque:</strong> <a href="{{ url_for('parque_detalle', id=r.parque.id) }}">{{ r.parque.nombre }}</a></p>
+    <p><strong>Enviado por:</strong> {{ r.usuario.nombre }} · {{ r.creado.strftime('%d/%m/%Y %H:%M') }}</p>
+    <p>{{ r.descripcion }}</p>
+    {% if r.latitud %}<p class="small"><a target="_blank" href="https://www.openstreetmap.org/?mlat={{ r.latitud }}&mlon={{ r.longitud }}#map=18/{{ r.latitud }}/{{ r.longitud }}">Ver ubicación en el mapa</a></p>{% endif %}
+    {% if r.respuesta %}<div class="alert alert-light border"><strong>Respuesta:</strong> {{ r.respuesta }}</div>{% endif %}
+    {% for j in r.jornadas %}<p class="small">Jornada vinculada: <a href="{{ url_for('jornada_detalle', id=j.id) }}">{{ j.titulo }}</a></p>{% endfor %}
+  </div>
+  {% if current_user.rol in ['lider','admin'] %}
+  <form method="post" class="card card-body mt-3"><h5>Actualizar estado</h5>
+    <select name="estado" class="form-select mb-2">{% for k, v in ESTADOS_REPORTE.items() %}<option value="{{ k }}" {{ 'selected' if r.estado == k }}>{{ v }}</option>{% endfor %}</select>
+    <textarea name="respuesta" class="form-control mb-2" rows="2" placeholder="Mensaje para el vecino (opcional)"></textarea>
+    <div><button class="btn btn-verde">Guardar</button> <a class="btn btn-outline-success" href="{{ url_for('jornada_form') }}">Programar jornada</a></div>
+  </form>{% endif %}
+  </div>
+  <div class="col-md-6">{% if r.foto %}<img class="img-fluid rounded shadow-sm" src="{{ url_for('static', filename='uploads/' ~ r.foto) }}">{% else %}<div class="text-muted">Sin fotografía.</div>{% endif %}</div>
+</div>
+{% endblock %}

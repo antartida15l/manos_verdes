@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge_reporte with context %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h3>{{ 'Mis reportes' if current_user.rol == 'vecino' else 'Reportes ciudadanos' }}</h3>
+  <a class="btn btn-verde" href="{{ url_for('reporte_nuevo') }}"><i class="bi bi-camera"></i> Nuevo reporte</a>
+</div>
+<div class="mb-3">
+  <a class="btn btn-sm {{ 'btn-success' if not estado else 'btn-outline-success' }}" href="{{ url_for('reportes') }}">Todos</a>
+  {% for k, v in ESTADOS_REPORTE.items() %}<a class="btn btn-sm {{ 'btn-success' if estado == k else 'btn-outline-success' }}" href="{{ url_for('reportes', estado=k) }}">{{ v }}</a> {% endfor %}
+</div>
+<div class="table-responsive"><table class="table table-hover bg-white">
+<thead><tr><th>#</th><th>Problema</th><th>Parque</th><th>Vecino</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>
+{% for r in reportes %}<tr onclick="location.href='{{ url_for('reporte_detalle', id=r.id) }}'" style="cursor:pointer">
+  <td>{{ r.id }}</td><td>{{ TIPOS_REPORTE[r.tipo] }} {% if r.foto %}<i class="bi bi-image text-muted"></i>{% endif %}</td><td>{{ r.parque.nombre }}</td>
+  <td>{{ r.usuario.nombre }}</td><td>{{ r.creado.strftime('%d/%m/%Y') }}</td><td>{{ badge_reporte(r.estado) }}</td></tr>
+{% else %}<tr><td colspan="6" class="text-muted">No hay reportes.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

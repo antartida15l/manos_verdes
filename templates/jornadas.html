@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge_jornada with context %}
+{% block titulo %}Jornadas{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3"><h3>Jornadas Sábado Verde</h3>
+<div>
+  <a class="btn btn-sm {{ 'btn-success' if filtro == 'proximas' else 'btn-outline-success' }}" href="{{ url_for('jornadas', ver='proximas') }}">Próximas</a>
+  <a class="btn btn-sm {{ 'btn-success' if filtro == 'todas' else 'btn-outline-success' }}" href="{{ url_for('jornadas', ver='todas') }}">Todas</a>
+  {% if current_user.rol in ['lider','admin'] %}<a class="btn btn-sm btn-verde" href="{{ url_for('jornada_form') }}"><i class="bi bi-plus"></i> Nueva</a>{% endif %}
+</div></div>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card card-body"><div id="calendario"></div></div></div>
+  <div class="col-lg-5">{% for j in jornadas %}
+    <div class="card mb-2"><div class="card-body py-2">
+      <div class="d-flex justify-content-between"><a class="fw-semibold" href="{{ url_for('jornada_detalle', id=j.id) }}">{{ j.titulo }}</a>{{ badge_jornada(j.estado) }}</div>
+      <small class="text-muted"><i class="bi bi-geo-alt"></i> {{ j.parque.nombre }} · <i class="bi bi-clock"></i> {{ j.fecha.strftime('%d/%m/%Y') }} {{ j.hora_inicio.strftime('%H:%M') }}-{{ j.hora_fin.strftime('%H:%M') }} · {{ j.cupos_disponibles }} cupos libres</small>
+    </div></div>
+  {% else %}<p class="text-muted">No hay jornadas para mostrar.</p>{% endfor %}</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  new FullCalendar.Calendar(document.getElementById('calendario'), {
+    initialView: 'dayGridMonth', locale: 'es', height: 'auto', firstDay: 1,
+    buttonText: {today: 'Hoy'}, events: {{ eventos|tojson }}
+  }).render();
+});
+</script>
+{% endblock %}

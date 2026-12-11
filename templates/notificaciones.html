@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block titulo %}Notificaciones{% endblock %}
+{% block contenido %}
+<h3 class="mb-3">Notificaciones</h3>
+<ul class="list-group">{% for n in notificaciones %}
+  <li class="list-group-item d-flex justify-content-between {{ 'fw-semibold' if not n.leida }}">
+    <span>{% if not n.leida %}<i class="bi bi-dot text-success"></i>{% endif %}{% if n.enlace %}<a href="{{ n.enlace }}">{{ n.mensaje }}</a>{% else %}{{ n.mensaje }}{% endif %}</span>
+    <small class="text-muted text-nowrap ms-2">{{ n.creado.strftime('%d/%m %H:%M') }}</small></li>
+{% else %}<li class="list-group-item text-muted">No tienes notificaciones.</li>{% endfor %}</ul>
+{% endblock %}

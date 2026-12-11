@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<div class="hero rounded-4 p-4 p-md-5 mb-4">
+  <img class="hero-foto" src="{{ url_for('static', filename='img/inicio_fondo.png') }}" alt=""
+       onload="this.parentNode.classList.add('con-foto')"
+       onerror="if (!this.dataset.jpg) { this.dataset.jpg = 1; this.src = this.src.replace('.png', '.jpg'); } else { this.remove(); }">
+  <h1 class="fw-bold">Cuidemos juntos los parques de Arequipa</h1>
+  <p class="lead" style="max-width:560px">Únete a las jornadas <strong>Sábado Verde</strong>: una hora de limpieza, riego, poda o plantación con tus vecinos.</p>
+  <a href="{{ url_for('login') }}" class="btn btn-light btn-lg me-2">Quiero participar</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card h-100"><img class="card-img-top tarjeta-img" src="{{ url_for('static', filename='img/reporta.png') }}" alt=""
+       onload="this.nextElementSibling.querySelector('.bi').classList.add('d-none')" onerror="this.remove()"><div class="card-body"><i class="bi bi-flag fs-2 text-verde"></i><h5>Reporta</h5><p class="text-muted">Avisa con una foto si un parque necesita atención.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><img class="card-img-top tarjeta-img" src="{{ url_for('static', filename='img/inscribete.png') }}" alt=""
+       onload="this.nextElementSibling.querySelector('.bi').classList.add('d-none')" onerror="this.remove()"><div class="card-body"><i class="bi bi-calendar-check fs-2 text-verde"></i><h5>Inscríbete</h5><p class="text-muted">Elige una jornada y la tarea que prefieras.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><img class="card-img-top tarjeta-img" src="{{ url_for('static', filename='img/avance.png') }}" alt=""
+       onload="this.nextElementSibling.querySelector('.bi').classList.add('d-none')" onerror="this.remove()"><div class="card-body"><i class="bi bi-graph-up fs-2 text-verde"></i><h5>Mira el avance</h5><p class="text-muted">Sigue el estado de los parques y de tus reportes.</p></div></div></div>
+</div>
+{% if proximas %}
+<h4>Próximas jornadas</h4>
+<ul class="list-group">{% for j in proximas %}
+<li class="list-group-item">{{ j.titulo }} — {{ j.parque.nombre }} · {{ j.fecha.strftime('%d/%m/%Y') }} {{ j.hora_inicio.strftime('%H:%M') }}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

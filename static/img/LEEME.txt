@@ -1,0 +1,14 @@
+Imagenes de la pagina de inicio (formato PNG). Copia aqui tus archivos con ESTOS nombres:
+
+  inicio_fondo.png (o .jpg) -> foto de fondo del recuadro principal (ej. Arequipa, el Misti o un parque).
+                        Recomendado: horizontal, 1600 x 600 px o mas.
+  reporta.png        -> imagen de la tarjeta "Reporta"
+  inscribete.png     -> imagen de la tarjeta "Inscribete"
+  avance.png         -> imagen de la tarjeta "Mira el avance"
+                        Recomendado para tarjetas: 600 x 400 px (o PNG con fondo transparente).
+
+Si falta alguna imagen, la pagina muestra el diseno anterior (degradado o icono).
+Despues de copiarlas, recarga el navegador con Ctrl+F5.
+
+  fondo_pagina.jpg   -> fondo de TODAS las paginas (detras de las hojas que caen).
+                        Recomendado: 1920 x 1080 px o mas. Se muestra con un velo claro encima.

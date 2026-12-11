@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block titulo %}Resultados{% endblock %}
+{% block contenido %}
+<h3>Resultados: {{ j.titulo }}</h3>
+<p class="text-muted">Antes de guardar, marca la asistencia de cada vecino en la página de la jornada. Los que asistieron quedarán con su tarea completada.</p>
+<form method="post" enctype="multipart/form-data" class="card card-body">
+  <div class="mb-3"><label class="form-label">Tareas realizadas *</label><textarea name="resumen" class="form-control" rows="4" required placeholder="Ej.: se recogieron 15 bolsas de basura y se plantaron 10 molles.">{{ j.resultado.resumen if j.resultado else '' }}</textarea></div>
+  <div class="row">
+    <div class="col-md-4 mb-3"><label class="form-label">Nuevo estado del parque</label><select name="estado_parque" class="form-select">
+      {% for k, v in ESTADOS_PARQUE.items() %}<option value="{{ k }}" {{ 'selected' if k == 'bueno' }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="col-md-4 mb-3"><label class="form-label">Foto antes</label><input type="file" name="foto_antes" accept="image/*" class="form-control"></div>
+    <div class="col-md-4 mb-3"><label class="form-label">Foto después</label><input type="file" name="foto_despues" accept="image/*" class="form-control"></div>
+  </div>
+  <div><button class="btn btn-verde">Guardar y cerrar jornada</button> <a class="btn btn-link" href="{{ url_for('jornada_detalle', id=j.id) }}">Volver</a></div>
+</form>
+{% endblock %}

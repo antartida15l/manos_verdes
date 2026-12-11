@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge_parque, badge_reporte, badge_jornada with context %}
+{% block titulo %}{{ p.nombre }}{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h3>{{ p.nombre }} {{ badge_parque(p.estado) }}</h3>
+  <div>
+    <a class="btn btn-outline-success" href="{{ url_for('reporte_nuevo', parque=p.id) }}"><i class="bi bi-flag"></i> Reportar</a>
+    {% if current_user.rol in ['lider','admin'] %}<a class="btn btn-verde" href="{{ url_for('jornada_form') }}">Programar jornada</a>{% endif %}
+    {% if current_user.rol == 'admin' %}<a class="btn btn-outline-secondary" href="{{ url_for('parque_form', id=p.id) }}">Editar</a>
+    <form method="post" action="{{ url_for('parque_eliminar', id=p.id) }}" class="d-inline" onsubmit="return confirm('¿Eliminar este parque?')"><button class="btn btn-outline-danger">Eliminar</button></form>{% endif %}
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-md-5">{% if p.foto %}<img src="{{ url_for('static', filename='uploads/' ~ p.foto) }}" class="img-fluid rounded mb-3">{% endif %}
+    <p><strong>Dirección:</strong> {{ p.direccion or '-' }}</p><p>{{ p.descripcion or '' }}</p>
+    <p><strong>Necesidades:</strong> {{ p.necesidades or '-' }}</p>
+    {% if p.latitud %}<p class="small text-muted">Ubicación: {{ p.latitud }}, {{ p.longitud }}</p>{% endif %}</div>
+  <div class="col-md-7">
+    <h5>Jornadas</h5><ul class="list-group mb-4">{% for j in jornadas %}
+      <li class="list-group-item d-flex justify-content-between"><a href="{{ url_for('jornada_detalle', id=j.id) }}">{{ j.titulo }} · {{ j.fecha.strftime('%d/%m/%Y') }}</a>{{ badge_jornada(j.estado) }}</li>
+    {% else %}<li class="list-group-item text-muted">Sin jornadas.</li>{% endfor %}</ul>
+    <h5>Reportes</h5><ul class="list-group">{% for r in reportes %}
+      <li class="list-group-item d-flex justify-content-between"><span>{{ TIPOS_REPORTE[r.tipo] }} · {{ r.creado.strftime('%d/%m/%Y') }}</span>{{ badge_reporte(r.estado) }}</li>
+    {% else %}<li class="list-group-item text-muted">Sin reportes.</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}

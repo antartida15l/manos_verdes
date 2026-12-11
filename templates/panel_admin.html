@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import tarjeta with context %}
+{% block titulo %}Panel municipal{% endblock %}
+{% block contenido %}
+<h3 class="mb-3">Panel del administrador municipal</h3>
+<div class="row g-3 mb-4">
+  {{ tarjeta(stats.total_parques, 'Parques registrados', 'bi-tree') }}
+  {{ tarjeta(stats.jornadas_realizadas, 'Jornadas realizadas', 'bi-calendar-check') }}
+  {{ tarjeta(stats.vecinos_participantes, 'Vecinos participantes', 'bi-people') }}
+  {{ tarjeta(stats.reportes_pendientes, 'Reportes sin atender', 'bi-flag') }}
+</div>
+<div class="row g-3">
+  <div class="col-md-4"><a class="card accion text-decoration-none" href="{{ url_for('reportes', estado='pendiente') }}"><div class="card-body"><i class="bi bi-inbox fs-3"></i><h5>Reportes nuevos</h5><span class="badge bg-danger">{{ pendientes }}</span></div></a></div>
+  <div class="col-md-4"><a class="card accion text-decoration-none" href="{{ url_for('herramientas') }}"><div class="card-body"><i class="bi bi-tools fs-3"></i><h5>Solicitudes de herramientas</h5><span class="badge bg-warning text-dark">{{ solicitudes }}</span></div></a></div>
+  <div class="col-md-4"><a class="card accion text-decoration-none" href="{{ url_for('parque_form') }}"><div class="card-body"><i class="bi bi-plus-square fs-3"></i><h5>Registrar parque</h5></div></a></div>
+</div>
+{% endblock %}

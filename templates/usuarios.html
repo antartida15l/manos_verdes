@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<h3 class="mb-3">Usuarios y roles</h3>
+<p class="text-muted">Los vecinos se registran solos. Aquí el administrador puede nombrar líderes vecinales o desactivar cuentas.</p>
+<div class="table-responsive"><table class="table bg-white align-middle"><thead><tr><th>Nombre</th><th>Correo</th><th>Celular</th><th>Rol</th><th>Activo</th><th></th></tr></thead><tbody>
+{% for u in usuarios %}<tr>
+  <td>{{ u.nombre }}</td><td>{{ u.email }}</td><td>{{ u.telefono or '' }}</td>
+  <td><select name="rol" form="u{{ u.id }}" class="form-select form-select-sm" {{ 'disabled' if u.id == current_user.id }}>{% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if u.rol == k }}>{{ v }}</option>{% endfor %}</select></td>
+  <td><input type="checkbox" name="activo" form="u{{ u.id }}" class="form-check-input" {{ 'checked' if u.activo }} {{ 'disabled' if u.id == current_user.id }}></td>
+  <td>{% if u.id != current_user.id %}<form id="u{{ u.id }}" method="post"><input type="hidden" name="id" value="{{ u.id }}"><button class="btn btn-sm btn-outline-success">Guardar</button></form>{% endif %}</td></tr>
+{% endfor %}</tbody></table></div>
+{% endblock %}

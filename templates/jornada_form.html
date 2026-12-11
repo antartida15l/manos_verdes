@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block titulo %}Jornada{% endblock %}
+{% block contenido %}
+<h3>{{ 'Editar' if j.id else 'Nueva' }} jornada Sábado Verde</h3>
+<form method="post" class="card card-body">
+  <div class="mb-3"><label class="form-label">Título *</label><input name="titulo" class="form-control" required value="{{ j.titulo or request.form.get('titulo','') }}" placeholder="Sábado Verde: limpieza del parque"></div>
+  <div class="row">
+    <div class="col-md-6 mb-3"><label class="form-label">Parque *</label><select name="parque_id" class="form-select" required>
+      {% for p in parques %}<option value="{{ p.id }}" {{ 'selected' if j.parque_id == p.id }}>{{ p.nombre }}</option>{% endfor %}</select></div>
+    <div class="col-md-6 mb-3"><label class="form-label">Atiende el reporte (opcional)</label><select name="reporte_id" class="form-select">
+      <option value="">— Ninguno —</option>{% for r in reportes %}<option value="{{ r.id }}" {{ 'selected' if j.reporte_id == r.id }}>#{{ r.id }} {{ TIPOS_REPORTE[r.tipo] }} — {{ r.parque.nombre }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="row">
+    <div class="col-md-3 mb-3"><label class="form-label">Fecha *</label><input type="date" name="fecha" class="form-control" required value="{{ j.fecha or '' }}"></div>
+    <div class="col-md-3 mb-3"><label class="form-label">Hora inicio *</label><input type="time" name="hora_inicio" class="form-control" required value="{{ j.hora_inicio.strftime('%H:%M') if j.hora_inicio else '09:00' }}"></div>
+    <div class="col-md-3 mb-3"><label class="form-label">Hora fin *</label><input type="time" name="hora_fin" class="form-control" required value="{{ j.hora_fin.strftime('%H:%M') if j.hora_fin else '10:00' }}"></div>
+    <div class="col-md-3 mb-3"><label class="form-label">Cupos *</label><input type="number" name="cupos" min="1" class="form-control" required value="{{ j.cupos or 15 }}"></div>
+  </div>
+  <div class="mb-3"><label class="form-label">Descripción y tareas previstas</label><textarea name="descripcion" class="form-control" rows="3">{{ j.descripcion or '' }}</textarea></div>
+  <p class="small text-muted">Al publicar, todos los vecinos reciben un aviso. Si cambias fecha u hora, se avisa a los inscritos.</p>
+  <div><button class="btn btn-verde">Publicar</button> <a class="btn btn-link" href="{{ url_for('jornadas') }}">Cancelar</a></div>
+</form>
+{% endblock %}

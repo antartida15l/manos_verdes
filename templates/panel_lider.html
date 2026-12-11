@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge_reporte, badge_jornada with context %}
+{% block titulo %}Panel del líder{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h3>Panel del líder vecinal</h3>
+  <a class="btn btn-verde" href="{{ url_for('jornada_form') }}"><i class="bi bi-plus-circle"></i> Nueva jornada</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Mis jornadas</div>
+    <div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Jornada</th><th>Fecha</th><th>Inscritos</th><th>Estado</th><th></th></tr></thead><tbody>
+    {% for j in mias %}<tr><td>{{ j.titulo }}<br><small class="text-muted">{{ j.parque.nombre }}</small></td><td>{{ j.fecha.strftime('%d/%m/%Y') }}</td>
+      <td>{{ j.inscripciones|length }}/{{ j.cupos }}</td><td>{{ badge_jornada(j.estado) }}</td>
+      <td><a class="btn btn-sm btn-outline-success" href="{{ url_for('jornada_detalle', id=j.id) }}">Gestionar</a></td></tr>
+    {% else %}<tr><td colspan="5" class="text-muted">Aún no organizas jornadas.</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header">Reportes por atender</div>
+    <ul class="list-group list-group-flush">{% for r in pendientes %}
+      <li class="list-group-item"><a href="{{ url_for('reporte_detalle', id=r.id) }}">#{{ r.id }} {{ TIPOS_REPORTE[r.tipo] }}</a> — {{ r.parque.nombre }} {{ badge_reporte(r.estado) }}</li>
+    {% else %}<li class="list-group-item text-muted">No hay reportes abiertos.</li>{% endfor %}</ul></div></div>
+</div>
+{% endblock %}

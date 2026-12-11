@@ -1,0 +1,14 @@
+{% macro badge_parque(e) -%}
+<span class="badge {{ {'bueno':'bg-success','regular':'bg-warning text-dark','malo':'bg-danger'}[e] }}">{{ ESTADOS_PARQUE[e] }}</span>
+{%- endmacro %}
+{% macro badge_reporte(e) -%}
+<span class="badge {{ {'pendiente':'bg-secondary','en_revision':'bg-warning text-dark','atendido':'bg-success'}[e] }}">{{ ESTADOS_REPORTE[e] }}</span>
+{%- endmacro %}
+{% macro badge_jornada(e) -%}
+<span class="badge {{ {'programada':'bg-primary','realizada':'bg-success','cancelada':'bg-secondary'}[e] }}">{{ ESTADOS_JORNADA[e] }}</span>
+{%- endmacro %}
+{% macro tarjeta(numero, texto, icono) -%}
+<div class="col-6 col-md-3"><div class="card stat h-100"><div class="card-body">
+<i class="bi {{ icono }} fs-3 text-verde"></i><div class="fs-2 fw-bold">{{ numero }}</div><div class="text-muted small">{{ texto }}</div>
+</div></div></div>
+{%- endmacro %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge_parque with context %}
+{% block titulo %}Parques{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h3>Parques y áreas verdes</h3>
+{% if current_user.rol == 'admin' %}<a class="btn btn-verde" href="{{ url_for('parque_form') }}"><i class="bi bi-plus"></i> Nuevo parque</a>{% endif %}</div>
+<div id="mapa" class="rounded-3 mb-4"></div>
+<div class="row g-3">{% for p in parques %}
+  <div class="col-md-6 col-lg-4"><div class="card h-100">
+    {% if p.foto %}<img src="{{ url_for('static', filename='uploads/' ~ p.foto) }}" class="card-img-top foto-card">{% endif %}
+    <div class="card-body"><h5 class="card-title">{{ p.nombre }} {{ badge_parque(p.estado) }}</h5>
+    <p class="small text-muted mb-1"><i class="bi bi-geo"></i> {{ p.direccion or 'Sin dirección' }}</p>
+    <p class="small">{{ p.necesidades or '' }}</p>
+    <a href="{{ url_for('parque_detalle', id=p.id) }}" class="btn btn-sm btn-outline-success">Ver detalle</a></div></div></div>
+{% else %}<p class="text-muted">No hay parques registrados.</p>{% endfor %}</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const puntos = {{ puntos|tojson }};
+const AREQUIPA = [-16.3989, -71.5350];
+const mapa = L.map('mapa').setView(AREQUIPA, 14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '&copy; OpenStreetMap'}).addTo(mapa);
+const COLOR = {Bueno: 'bueno', Regular: 'regular'};
+const grupo = [];
+puntos.forEach(p => {
+  const clase = COLOR[p.estado] || 'malo';
+  const icono = L.divIcon({className: '', html: `<div class="pin ${clase}"><i class="bi bi-tree-fill"></i></div>`,
+                           iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28]});
+  grupo.push([p.lat, p.lng]);
+  L.marker([p.lat, p.lng], {icon: icono}).addTo(mapa)
+   .bindPopup(`<b>${p.nombre}</b><br>${p.estado}<br><a href="${p.url}">Ver parque</a>`);
+});
+if (grupo.length > 1) mapa.fitBounds(grupo, {padding: [40, 40]});
+const leyenda = L.control({position: 'bottomright'});
+leyenda.onAdd = () => { const d = L.DomUtil.create('div', 'leyenda');
+  d.innerHTML = '<b>Estado</b><br><span style="background:#43a047"></span>Bueno<br><span style="background:#ffb300"></span>Regular<br><span style="background:#e53935"></span>Necesita atención';
+  return d; };
+leyenda.addTo(mapa);
+</script>
+{% endblock %}

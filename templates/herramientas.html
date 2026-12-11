@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block titulo %}Herramientas{% endblock %}
+{% block contenido %}
+<h3 class="mb-3">Herramientas e insumos</h3>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Inventario</div>
+    <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Nombre</th><th>Tipo</th><th>Disponible</th>{% if current_user.rol == 'admin' %}<th></th>{% endif %}</tr></thead><tbody>
+    {% for h in herramientas %}<tr><td>{{ h.nombre }}<br><small class="text-muted">{{ h.descripcion or '' }}</small></td><td>{{ h.tipo|capitalize }}</td>
+      <td><span class="badge {{ 'bg-success' if h.cantidad > 0 else 'bg-danger' }}">{{ h.cantidad }}</span></td>
+      {% if current_user.rol == 'admin' %}<td><button class="btn btn-sm btn-outline-secondary" onclick='editar({{ {"id": h.id, "nombre": h.nombre, "tipo": h.tipo, "cantidad": h.cantidad, "descripcion": h.descripcion or ""}|tojson }})'>Editar</button></td>{% endif %}</tr>
+    {% endfor %}</tbody></table></div></div></div>
+  {% if current_user.rol == 'admin' %}
+  <div class="col-lg-5"><form method="post" class="card card-body" id="formH"><h5 id="tituloH">Agregar al inventario</h5>
+    <input type="hidden" name="id" id="hid">
+    <input name="nombre" id="hnombre" class="form-control mb-2" placeholder="Nombre" required>
+    <div class="row g-2 mb-2"><div class="col"><select name="tipo" id="htipo" class="form-select"><option value="herramienta">Herramienta</option><option value="insumo">Insumo</option></select></div>
+    <div class="col"><input type="number" min="0" name="cantidad" id="hcant" class="form-control" placeholder="Cantidad" required></div></div>
+    <input name="descripcion" id="hdesc" class="form-control mb-2" placeholder="Descripción (opcional)">
+    <button class="btn btn-verde">Guardar</button></form></div>
+  {% endif %}
+</div>
+<h4 class="mt-4">Solicitudes para jornadas</h4>
+<div class="table-responsive"><table class="table bg-white"><thead><tr><th>Jornada</th><th>Pedido</th><th>Solicitante</th><th>Estado</th>{% if current_user.rol == 'admin' %}<th></th>{% endif %}</tr></thead><tbody>
+{% for s in solicitudes %}<tr><td><a href="{{ url_for('jornada_detalle', id=s.jornada.id) }}">{{ s.jornada.titulo }}</a></td><td>{{ s.cantidad }} × {{ s.herramienta.nombre }}</td>
+  <td>{{ s.solicitante.nombre }}</td><td>{{ ESTADOS_SOLICITUD[s.estado] }}</td>
+  {% if current_user.rol == 'admin' %}<td>{% if s.estado == 'pendiente' %}
+    <form method="post" action="{{ url_for('solicitud_responder', id=s.id, accion='aprobar') }}" class="d-inline"><button class="btn btn-sm btn-success">Aprobar</button></form>
+    <form method="post" action="{{ url_for('solicitud_responder', id=s.id, accion='rechazar') }}" class="d-inline"><button class="btn btn-sm btn-outline-danger">Rechazar</button></form>{% endif %}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="5" class="text-muted">No hay solicitudes.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
+{% block scripts %}
+<script>
+function editar(h) {
+  document.getElementById('tituloH').textContent = 'Editar: ' + h.nombre;
+  hid.value = h.id; hnombre.value = h.nombre; htipo.value = h.tipo; hcant.value = h.cantidad; hdesc.value = h.descripcion;
+  document.getElementById('formH').scrollIntoView({behavior: 'smooth'});
+}
+</script>
+{% endblock %}
