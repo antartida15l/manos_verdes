@@ -54,43 +54,41 @@ Si PowerShell bloquea `activate`, ejecuta una vez:
 - **Puerto 3306 ocupado**: cambia el puerto en XAMPP (Config > my.ini) y en `DB_PORT` de `config.py`.
 - **'python' no se reconoce**: reinstala Python marcando "Add to PATH", o usa `py` en lugar de `python`.
 
-## Publicar en PythonAnywhere (link público gratis)
+## Publicar en PythonAnywhere (recomendado, gratis)
 
-El link será `https://USUARIO.pythonanywhere.com`. Cambia `USUARIO` por tu usuario de PythonAnywhere.
+Link final: `https://USUARIO.pythonanywhere.com` (cambia `USUARIO` por tu usuario).
+Usa SQLite (archivo que no se borra) y guarda las fotos dentro de la base. No necesita MySQL.
 
-**1. Consola Bash** (pestaña *Consoles* → *Bash*):
+1. Crea la cuenta en **pythonanywhere.com** → *Pricing & signup* → **Create a Beginner account**.
+2. **Consoles → Bash** y ejecuta:
+   ```bash
+   git clone https://github.com/fresitahappy/manos-verdes.git manos-verdes
+   python3.12 -m pip install --user flask flask-sqlalchemy flask-login
+   ```
+3. **Web → Add a new web app → Next → Manual configuration → Python 3.12 → Next.**
+   (Si 3.12 no aparece, elige otra versión y usa ese mismo número en el paso 2: `python3.11 -m pip ...`.)
+4. En la pestaña **Web**:
+   - **Static files:** URL `/static/` → Directory `/home/USUARIO/manos-verdes/static`
+   - **WSGI configuration file:** borra todo y pega:
+     ```python
+     import sys
+     sys.path.insert(0, '/home/USUARIO/manos-verdes')
+     from wsgi import application
+     ```
+5. Pulsa **Reload** y abre el link. La primera visita crea las tablas y los datos de prueba.
+6. **Cada mes** entra a la pestaña Web y pulsa **"Run until 1 month from today"** (si no, la web se apaga).
 
-```bash
-git clone https://github.com/fresitahappy/manos-verdes.git
-cd manos-verdes
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-export DATABASE_URL=sqlite:////home/USUARIO/manos-verdes/manos_verdes.db
-python seed.py
-python3 --version
-```
+**Actualizar** después de un `git push`: en Bash `cd ~/manos-verdes && git pull`, luego **Reload**.
+La base (`manos_verdes.db`), la clave (`secret_key.txt`) y las fotos no se tocan.
+Si sale *Something went wrong*: pestaña Web → **Error log**.
 
-**2. Pestaña Web** → *Add a new web app* → *Manual configuration* → misma versión de Python.
+## Correr en tu PC sin XAMPP
 
-- **Virtualenv:** `/home/USUARIO/manos-verdes/venv`
-- **Static files:** URL `/static/` → Directory `/home/USUARIO/manos-verdes/static`
-- **WSGI configuration file:** borra todo y pega:
+Si MySQL no está encendido, el sistema usa SQLite automáticamente (archivo `manos_verdes.db`).
+Para forzarlo aunque XAMPP esté encendido: `BD=sqlite python app.py` (Git Bash) o
+`$env:BD="sqlite"; python app.py` (PowerShell).
 
-```python
-import sys
-sys.path.insert(0, '/home/USUARIO/manos-verdes')
-from wsgi import application
-```
-
-**3.** Pulsa **Reload** y abre `https://USUARIO.pythonanywhere.com`.
-Para entrar: elige *Municipalidad* o *Vecino* y escribe un correo (por ejemplo `admin@manosverdes.pe` o `ana@correo.com`); no se pide contraseña.
-
-**Actualizar la web** después de un `git push`: en la consola Bash de PythonAnywhere ejecuta
-`cd ~/manos-verdes && git pull` y pulsa **Reload** en la pestaña Web.
-Si sale *Something went wrong*, revisa el **Error log** en la pestaña Web.
-
-## Publicar en Vercel (con GitHub)
+## Publicar en Vercel (alternativa, requiere base Neon)
 
 1. Entra a **vercel.com** → *Sign up* → **Continue with GitHub** (cuenta `fresitahappy`).
 2. **Add New… → Project** → elige el repositorio **manos-verdes** → *Import*.

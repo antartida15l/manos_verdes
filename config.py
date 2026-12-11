@@ -20,11 +20,22 @@ DB_PORT = os.getenv("DB_PORT", "3306")
 DB_NAME = os.getenv("DB_NAME", "manos_verdes")
 
 
+def mysql_encendido():
+    """True si hay algo escuchando en el puerto de MySQL (XAMPP encendido)."""
+    import socket
+    try:
+        with socket.create_connection((DB_HOST, int(DB_PORT)), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
 def url_base_datos():
     """Elige la base de datos:
-    - DATABASE_URL o POSTGRES_URL (Vercel + Neon, PythonAnywhere, etc.)
-    - en Vercel sin base configurada: SQLite temporal en /tmp (los datos se pierden al reiniciar)
-    - en tu PC: MySQL de XAMPP
+    - DATABASE_URL o POSTGRES_URL (PythonAnywhere, Vercel + Neon, etc.)
+    - BD=sqlite: usa el archivo manos_verdes.db de esta carpeta (sin XAMPP)
+    - en Vercel sin base configurada: SQLite temporal en /tmp
+    - en tu PC: MySQL de XAMPP; si MySQL está apagado, usa SQLite automáticamente
     """
     url = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
     if url:
@@ -36,6 +47,12 @@ def url_base_datos():
         return url
     if os.getenv("VERCEL"):
         return "sqlite:////tmp/manos_verdes.db"
+    sqlite_local = "sqlite:///" + os.path.join(BASE_DIR, "manos_verdes.db")
+    if os.getenv("BD", "").lower() == "sqlite":
+        return sqlite_local
+    if not mysql_encendido():
+        print("⚠ MySQL (XAMPP) no está encendido: se usará SQLite (manos_verdes.db).")
+        return sqlite_local
     return f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4"
 
 

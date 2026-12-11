@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 *.db
 .env
+secret_key.txt
+instance/
+static/uploads/*
+!static/uploads/.gitkeep
