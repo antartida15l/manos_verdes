@@ -20,14 +20,30 @@ DB_PORT = os.getenv("DB_PORT", "3306")
 DB_NAME = os.getenv("DB_NAME", "manos_verdes")
 
 
+def url_base_datos():
+    """Elige la base de datos:
+    - DATABASE_URL o POSTGRES_URL (Vercel + Neon, PythonAnywhere, etc.)
+    - en Vercel sin base configurada: SQLite temporal en /tmp (los datos se pierden al reiniciar)
+    - en tu PC: MySQL de XAMPP
+    """
+    url = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
+    if url:
+        # Neon/Vercel entregan "postgres://..." -> SQLAlchemy necesita "postgresql+psycopg://..."
+        if url.startswith("postgres://"):
+            url = "postgresql+psycopg://" + url[len("postgres://"):]
+        elif url.startswith("postgresql://"):
+            url = "postgresql+psycopg://" + url[len("postgresql://"):]
+        return url
+    if os.getenv("VERCEL"):
+        return "sqlite:////tmp/manos_verdes.db"
+    return f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4"
+
+
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "cambia-esta-clave-secreta-manos-verdes")
 
     # mysql+pymysql://usuario:clave@servidor:puerto/base_de_datos
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4",
-    )
+    SQLALCHEMY_DATABASE_URI = url_base_datos()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
 

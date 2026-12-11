@@ -22,8 +22,8 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///" + os.path.join(CARPETA, "mano
 os.environ.setdefault("SECRET_KEY", "manos-verdes-sabado-verde-2026-clave")
 
 from app import app as application  # noqa: E402
-from models import db  # noqa: E402
+from seed import iniciar_bd_si_vacia  # noqa: E402
 
-# Crea las tablas si la base está vacía (no borra datos existentes)
+# Crea las tablas y los datos de prueba si la base está vacía (no borra datos existentes)
 with application.app_context():
-    db.create_all()
+    iniciar_bd_si_vacia()

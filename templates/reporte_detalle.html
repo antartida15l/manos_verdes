@@ -20,6 +20,6 @@
     <div><button class="btn btn-verde">Guardar</button> <a class="btn btn-outline-success" href="{{ url_for('jornada_form') }}">Programar jornada</a></div>
   </form>{% endif %}
   </div>
-  <div class="col-md-6">{% if r.foto %}<img class="img-fluid rounded shadow-sm" src="{{ url_for('static', filename='uploads/' ~ r.foto) }}">{% else %}<div class="text-muted">Sin fotografía.</div>{% endif %}</div>
+  <div class="col-md-6">{% if r.foto %}<img class="img-fluid rounded shadow-sm" src="{{ url_for('ver_foto', nombre=r.foto) }}">{% else %}<div class="text-muted">Sin fotografía.</div>{% endif %}</div>
 </div>
 {% endblock %}

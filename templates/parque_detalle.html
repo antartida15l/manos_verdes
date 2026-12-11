@@ -12,7 +12,7 @@
   </div>
 </div>
 <div class="row g-4">
-  <div class="col-md-5">{% if p.foto %}<img src="{{ url_for('static', filename='uploads/' ~ p.foto) }}" class="img-fluid rounded mb-3">{% endif %}
+  <div class="col-md-5">{% if p.foto %}<img src="{{ url_for('ver_foto', nombre=p.foto) }}" class="img-fluid rounded mb-3">{% endif %}
     <p><strong>Dirección:</strong> {{ p.direccion or '-' }}</p><p>{{ p.descripcion or '' }}</p>
     <p><strong>Necesidades:</strong> {{ p.necesidades or '-' }}</p>
     {% if p.latitud %}<p class="small text-muted">Ubicación: {{ p.latitud }}, {{ p.longitud }}</p>{% endif %}</div>

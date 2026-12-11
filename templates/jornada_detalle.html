@@ -33,8 +33,8 @@
     {% endif %}
     {% if j.resultado %}<div class="card mt-3"><div class="card-header">Resultados</div><div class="card-body">
       <p>{{ j.resultado.resumen }}</p><div class="row g-2">
-      {% if j.resultado.foto_antes %}<div class="col-6"><small>Antes</small><img class="img-fluid rounded" src="{{ url_for('static', filename='uploads/' ~ j.resultado.foto_antes) }}"></div>{% endif %}
-      {% if j.resultado.foto_despues %}<div class="col-6"><small>Después</small><img class="img-fluid rounded" src="{{ url_for('static', filename='uploads/' ~ j.resultado.foto_despues) }}"></div>{% endif %}
+      {% if j.resultado.foto_antes %}<div class="col-6"><small>Antes</small><img class="img-fluid rounded" src="{{ url_for('ver_foto', nombre=j.resultado.foto_antes) }}"></div>{% endif %}
+      {% if j.resultado.foto_despues %}<div class="col-6"><small>Después</small><img class="img-fluid rounded" src="{{ url_for('ver_foto', nombre=j.resultado.foto_despues) }}"></div>{% endif %}
       </div></div></div>{% endif %}
   </div>
 

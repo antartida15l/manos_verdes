@@ -5,6 +5,7 @@ from datetime import datetime
 
 from flask_login import UserMixin
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.dialects.mysql import LONGBLOB
 from werkzeug.security import check_password_hash, generate_password_hash
 
 db = SQLAlchemy()
@@ -171,4 +172,15 @@ class Notificacion(db.Model):
     mensaje = db.Column(db.String(255), nullable=False)
     enlace = db.Column(db.String(255))
     leida = db.Column(db.Boolean, default=False)
+    creado = db.Column(db.DateTime, default=datetime.now)
+
+
+class Foto(db.Model):
+    """Fotografías guardadas dentro de la base de datos (funciona en Vercel, PythonAnywhere y XAMPP)."""
+    __tablename__ = "fotos_subidas"
+    __table_args__ = INNODB
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(255), unique=True, nullable=False, index=True)
+    mime = db.Column(db.String(50), nullable=False)
+    datos = db.Column(db.LargeBinary().with_variant(LONGBLOB(), "mysql"), nullable=False)
     creado = db.Column(db.DateTime, default=datetime.now)

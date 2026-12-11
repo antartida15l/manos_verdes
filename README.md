@@ -45,6 +45,7 @@ Si PowerShell bloquea `activate`, ejecuta una vez:
 | `templates/` | Pantallas HTML (Bootstrap 5) |
 | `static/uploads/` | Fotografías subidas |
 | `wsgi.py` | Punto de entrada para publicar en PythonAnywhere (usa SQLite) |
+| `api/index.py`, `vercel.json` | Publicación en Vercel (base de datos Postgres en Neon) |
 
 ## Problemas comunes
 
@@ -88,3 +89,21 @@ Para entrar: elige *Municipalidad* o *Vecino* y escribe un correo (por ejemplo `
 **Actualizar la web** después de un `git push`: en la consola Bash de PythonAnywhere ejecuta
 `cd ~/manos-verdes && git pull` y pulsa **Reload** en la pestaña Web.
 Si sale *Something went wrong*, revisa el **Error log** en la pestaña Web.
+
+## Publicar en Vercel (con GitHub)
+
+1. Entra a **vercel.com** → *Sign up* → **Continue with GitHub** (cuenta `fresitahappy`).
+2. **Add New… → Project** → elige el repositorio **manos-verdes** → *Import*.
+   Framework Preset: **Other**. No cambies nada más y pulsa **Deploy**.
+3. Crea la base de datos: en el proyecto entra a **Storage → Create Database → Neon (Postgres)** →
+   plan gratis → *Create* → **Connect** al proyecto (marca Production, Preview y Development).
+   Esto agrega solo la variable `DATABASE_URL`.
+4. En **Settings → Environment Variables** agrega `SECRET_KEY` con cualquier texto largo.
+5. **Deployments** → en el último, menú **⋯ → Redeploy**.
+
+Tu link será `https://manos-verdes-XXXX.vercel.app` (aparece en *Domains*).
+La primera visita crea las tablas y carga los datos de prueba solita.
+Cada `git push` a GitHub vuelve a publicar la web automáticamente.
+
+> Las fotos se guardan dentro de la base de datos (tabla `fotos_subidas`), por eso no se pierden.
+> En Vercel cada foto debe pesar menos de 4.5 MB.

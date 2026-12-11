@@ -2,6 +2,7 @@
 app.py - MANOS VERDES: Sistema de Gestión y Participación Vecinal
 Ejecutar:  python app.py   ->  abrir http://127.0.0.1:5000
 """
+import mimetypes
 import os
 import smtplib
 import uuid
@@ -9,8 +10,8 @@ from datetime import date, datetime
 from email.mime.text import MIMEText
 from functools import wraps
 
-from flask import (Flask, abort, flash, redirect, render_template, request,
-                   url_for)
+from flask import (Flask, Response, abort, flash, redirect, render_template,
+                   request, send_from_directory, url_for)
 from flask_login import (LoginManager, current_user, login_required,
                          login_user, logout_user)
 from sqlalchemy import false, func
@@ -19,13 +20,16 @@ from werkzeug.utils import secure_filename
 from config import Config
 from models import (ESTADOS_JORNADA, ESTADOS_PARQUE, ESTADOS_REPORTE,
                     ESTADOS_SOLICITUD, ROLES, TAREAS, TIPOS_REPORTE,
-                    Herramienta, Inscripcion, Jornada, Notificacion, Parque,
+                    Foto, Herramienta, Inscripcion, Jornada, Notificacion, Parque,
                     Reporte, ResultadoJornada, SolicitudHerramienta, Usuario,
                     db)
 
 app = Flask(__name__)
 app.config.from_object(Config)
-os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+try:
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+except OSError:  # en Vercel el disco es de solo lectura
+    pass
 db.init_app(app)
 
 login_manager = LoginManager(app)
@@ -66,7 +70,7 @@ def rol_requerido(*roles):
 
 
 def guardar_foto(archivo):
-    """Guarda la foto en static/uploads y devuelve el nombre del archivo."""
+    """Guarda la foto en la base de datos y devuelve su nombre (se ve en /fotos/<nombre>)."""
     if not archivo or archivo.filename == "":
         return None
     ext = archivo.filename.rsplit(".", 1)[-1].lower() if "." in archivo.filename else ""
@@ -74,8 +78,18 @@ def guardar_foto(archivo):
         flash("Formato de imagen no permitido (usa jpg, png, gif o webp).", "danger")
         return None
     nombre = f"{uuid.uuid4().hex}_{secure_filename(archivo.filename)}"
-    archivo.save(os.path.join(app.config["UPLOAD_FOLDER"], nombre))
+    mime = archivo.mimetype or mimetypes.guess_type(nombre)[0] or "application/octet-stream"
+    db.session.add(Foto(nombre=nombre, mime=mime, datos=archivo.read()))
     return nombre
+
+
+@app.route("/fotos/<path:nombre>")
+def ver_foto(nombre):
+    """Muestra una foto guardada en la base de datos (o una antigua de static/uploads)."""
+    f = Foto.query.filter_by(nombre=nombre).first()
+    if f:
+        return Response(f.datos, mimetype=f.mime, headers={"Cache-Control": "public, max-age=86400"})
+    return send_from_directory(app.config["UPLOAD_FOLDER"], nombre)
 
 
 def enviar_correo(destino, asunto, texto):

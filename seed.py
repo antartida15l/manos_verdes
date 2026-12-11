@@ -2,7 +2,7 @@
 seed.py - Crea las tablas y carga datos de prueba.
 Ejecutar:  python seed.py      (OJO: borra y vuelve a crear todas las tablas)
 
-Usuarios de prueba (contraseña de todos: 123456)
+Usuarios de prueba (se entra solo con el correo)
     admin@manosverdes.pe   -> Administrador municipal
     lider@manosverdes.pe   -> Líder vecinal
     ana@correo.com         -> Vecino
@@ -22,10 +22,8 @@ def proximo_sabado(desde, semanas=0):
     return desde + timedelta(days=dias + 7 * semanas)
 
 
-with app.app_context():
-    db.drop_all()
-    db.create_all()
-
+def cargar_datos_prueba():
+    """Inserta los datos de prueba (las tablas ya deben existir). Usar dentro de app.app_context()."""
     def usuario(nombre, email, rol, tel=""):
         u = Usuario(nombre=nombre, email=email, rol=rol, telefono=tel)
         u.set_password("123456")
@@ -108,5 +106,19 @@ with app.app_context():
         db.session.add(Notificacion(usuario_id=u.id, mensaje=f"Nueva jornada Sábado Verde: {j1.titulo}",
                                     enlace=f"/jornadas/{j1.id}"))
     db.session.commit()
+
+
+def iniciar_bd_si_vacia():
+    """Crea las tablas que falten y, si no hay usuarios, carga los datos de prueba. No borra nada."""
+    db.create_all()
+    if Usuario.query.count() == 0:
+        cargar_datos_prueba()
+
+
+if __name__ == "__main__":
+    with app.app_context():
+        db.drop_all()
+        db.create_all()
+        cargar_datos_prueba()
     print("✔ Tablas creadas y datos de prueba cargados.")
-    print("  Entra con admin@manosverdes.pe / lider@manosverdes.pe / ana@correo.com  (clave 123456)")
+    print("  Entra eligiendo Municipalidad (admin@manosverdes.pe) o Vecino (ana@correo.com).")
